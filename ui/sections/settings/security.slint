@@ -1,0 +1,16 @@
+import { CheckBox, VerticalBox } from "std-widgets.slint";
+
+export component SettingsSecurity inherits Rectangle {
+    in-out property <bool> auto-lock: true;
+
+    background: #151821;
+    border-radius: 10px;
+
+    VerticalBox {
+        padding: 18px;
+        spacing: 12px;
+        Text { text: "Security"; color: #e5e7eb; font-size: 16px; font-weight: 600; }
+        CheckBox { text: "Auto-lock vault on idle"; checked <=> root.auto-lock; }
+        Rectangle { vertical-stretch: 1; }
+    }
+}

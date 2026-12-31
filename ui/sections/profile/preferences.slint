@@ -1,0 +1,16 @@
+import { CheckBox, VerticalBox } from "std-widgets.slint";
+
+export component ProfilePreferences inherits Rectangle {
+    in-out property <bool> compact-mode: false;
+
+    background: #151821;
+    border-radius: 10px;
+
+    VerticalBox {
+        padding: 18px;
+        spacing: 12px;
+        Text { text: "Profile Preferences"; color: #e5e7eb; font-size: 16px; font-weight: 600; }
+        CheckBox { text: "Compact layout mode"; checked <=> root.compact-mode; }
+        Rectangle { vertical-stretch: 1; }
+    }
+}

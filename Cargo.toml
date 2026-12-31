@@ -1,0 +1,13 @@
+[package]
+name = "MivaVA"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+slint = "1.9"
+rfd = "0.15"
+rusqlite = { version = "0.44", features = ["bundled"] }
+image = { version = "0.25", default-features = false, features = ["gif"] }
+
+[build-dependencies]
+slint-build = "1.9"

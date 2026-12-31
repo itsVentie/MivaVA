@@ -1,0 +1,30 @@
+import { Button, ListView, HorizontalBox } from "std-widgets.slint";
+import { Gift } from "../types.slint";
+
+export component GiftsIdeas inherits Rectangle {
+    in property <[Gift]> gifts: [];
+    callback toggle-gift(int);
+
+    background: #151821;
+    border-radius: 8px;
+
+    ListView {
+        for gift in root.gifts : Rectangle {
+            height: !gift.done ? 52px : 0px;
+            clip: true;
+            HorizontalBox {
+                padding: 10px;
+                Text {
+                    text: gift.contact-name + " — " + gift.title;
+                    color: #f9fafb;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+                Button {
+                    text: "Mark Bought";
+                    clicked => { root.toggle-gift(gift.id); }
+                }
+            }
+        }
+    }
+}

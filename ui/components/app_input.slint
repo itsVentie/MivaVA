@@ -1,0 +1,37 @@
+import { Theme } from "../theme.slint";
+
+export component AppInput inherits Rectangle {
+    in-out property <string> text: "";
+    in property <string> placeholder: "";
+
+    height: 36px;
+    border-radius: 8px;
+    border-width: 1px;
+    background: Theme.bg-surface;
+    border-color: input.has-focus ? Theme.accent-border : Theme.border;
+    animate border-color { duration: 120ms; easing: ease-out; }
+
+    Text {
+        x: 12px;
+        y: 0;
+        width: parent.width - 24px;
+        height: parent.height;
+        text: root.placeholder;
+        color: Theme.text-muted;
+        font-size: 13px;
+        vertical-alignment: center;
+        visible: root.text == "";
+    }
+
+    input := TextInput {
+        x: 12px;
+        y: 0;
+        width: parent.width - 24px;
+        height: parent.height;
+        text <=> root.text;
+        color: Theme.text-main;
+        font-size: 13px;
+        vertical-alignment: center;
+        single-line: true;
+    }
+}

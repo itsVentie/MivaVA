@@ -1,0 +1,108 @@
+import { VerticalBox, HorizontalBox } from "std-widgets.slint";
+import { Theme } from "../../theme.slint";
+import { ProfileActivity, ActivityStat } from "../types.slint";
+
+component StatCard inherits Rectangle {
+    in property <string> label: "";
+    in property <int> total: 0;
+    in property <int> done: 0;
+
+    height: 76px;
+    border-radius: 9px;
+    border-width: 1px;
+    background: Theme.bg-surface;
+    border-color: Theme.border-subtle;
+
+    VerticalBox {
+        padding: 12px;
+        spacing: 6px;
+
+        Text {
+            text: root.label;
+            color: Theme.text-muted;
+            font-size: 12px;
+        }
+
+        HorizontalBox {
+            padding: 0;
+            spacing: 6px;
+
+            Text {
+                text: root.total;
+                color: Theme.text-main;
+                font-size: 20px;
+                font-weight: 700;
+            }
+
+            if root.label != "Contacts" : Text {
+                text: root.done + " done";
+                color: Theme.status-ok;
+                font-size: 12px;
+                vertical-alignment: bottom;
+            }
+
+            Rectangle { horizontal-stretch: 1; }
+        }
+    }
+}
+
+export component ProfileActivityView inherits Rectangle {
+    in property <ProfileActivity> activity;
+
+    background: Theme.bg-card;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: Theme.border;
+
+    VerticalBox {
+        padding: 16px;
+        spacing: 14px;
+
+        Text {
+            text: "Activity & Stats";
+            color: Theme.text-main;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        HorizontalBox {
+            padding: 0;
+            spacing: 10px;
+
+            for item in root.activity.stats : StatCard {
+                horizontal-stretch: 1;
+                label: item.label;
+                total: item.total;
+                done: item.done;
+            }
+        }
+
+        Rectangle {
+            border-radius: 9px;
+            border-width: 1px;
+            background: Theme.bg-surface;
+            border-color: Theme.border-subtle;
+
+            VerticalBox {
+                padding: 12px;
+                spacing: 6px;
+
+                Text {
+                    text: "Storage";
+                    color: Theme.text-secondary;
+                    font-size: 13px;
+                    font-weight: 500;
+                }
+
+                Text {
+                    text: root.activity.db-path;
+                    color: Theme.text-muted;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                }
+            }
+        }
+
+        Rectangle { vertical-stretch: 1; }
+    }
+}

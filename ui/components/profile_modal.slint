@@ -1,0 +1,214 @@
+import { VerticalBox, HorizontalBox } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { AppButton } from "./app_button.slint";
+
+export component ProfileModal inherits Rectangle {
+    in property <image> avatar;
+    in property <bool> has-avatar: false;
+    in property <string> full-name: "";
+    in property <string> display-name: "";
+    in property <string> email: "";
+    in property <string> phone: "";
+    in property <string> birth-date: "";
+    in property <string> location: "";
+    in property <string> bio: "";
+    in property <int> contacts-count: 0;
+    in property <int> gifts-count: 0;
+    in property <int> lists-count: 0;
+
+    callback close();
+    callback open-profile();
+
+    background: #000000a6;
+
+    TouchArea {
+        clicked => { root.close(); }
+    }
+
+    Rectangle {
+        width: 400px;
+        height: 360px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        background: Theme.bg-card;
+        border-radius: 16px;
+        border-width: 1px;
+        border-color: Theme.border;
+
+        TouchArea {}
+
+        Rectangle {
+            x: parent.width - self.width - 14px;
+            y: 14px;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: close-touch.pressed ? Theme.btn-pressed : (close-touch.has-hover ? Theme.btn-hover : transparent);
+            border-width: 1px;
+            border-color: close-touch.has-hover ? Theme.border : transparent;
+            animate background, border-color { duration: 120ms; easing: ease-out; }
+
+            Text {
+                text: "×";
+                color: close-touch.has-hover ? Theme.text-main : Theme.text-muted;
+                font-size: 18px;
+                font-weight: 500;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                animate color { duration: 120ms; easing: ease-out; }
+            }
+
+            close-touch := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.close(); }
+            }
+        }
+
+        VerticalBox {
+            padding: 22px;
+            spacing: 16px;
+
+            HorizontalBox {
+                padding: 0;
+                padding-right: 28px;
+                spacing: 14px;
+                alignment: start;
+
+                Rectangle {
+                    width: 56px;
+                    height: 56px;
+                    border-radius: 28px;
+                    background: Theme.bg-surface;
+                    border-width: 1px;
+                    border-color: Theme.accent-border;
+                    clip: true;
+
+                    if root.has-avatar : Image {
+                        width: 100%;
+                        height: 100%;
+                        source: root.avatar;
+                        image-fit: cover;
+                    }
+
+                    if !root.has-avatar : Text {
+                        text: "MV";
+                        color: Theme.text-muted;
+                        font-size: 18px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                VerticalBox {
+                    padding: 0;
+                    spacing: 2px;
+                    alignment: center;
+                    horizontal-stretch: 1;
+
+                    Text {
+                        text: root.full-name != "" ? root.full-name : "Your Profile";
+                        color: Theme.text-main;
+                        font-size: 18px;
+                        font-weight: 700;
+                        overflow: elide;
+                    }
+
+                    Text {
+                        text: root.display-name != "" ? "@" + root.display-name : "Local Vault Account";
+                        color: Theme.text-muted;
+                        font-size: 12px;
+                        overflow: elide;
+                    }
+                }
+            }
+
+            Rectangle {
+                height: 1px;
+                background: Theme.border;
+            }
+
+            VerticalBox {
+                padding: 0;
+                spacing: 8px;
+
+                HorizontalBox {
+                    padding: 0;
+                    Text { text: "Email"; color: Theme.text-muted; font-size: 12px; width: 80px; }
+                    Text { text: root.email != "" ? root.email : "—"; color: Theme.text-main; font-size: 13px; horizontal-stretch: 1; overflow: elide; }
+                }
+
+                HorizontalBox {
+                    padding: 0;
+                    Text { text: "Phone"; color: Theme.text-muted; font-size: 12px; width: 80px; }
+                    Text { text: root.phone != "" ? root.phone : "—"; color: Theme.text-main; font-size: 13px; horizontal-stretch: 1; }
+                }
+
+                HorizontalBox {
+                    padding: 0;
+                    Text { text: "Location"; color: Theme.text-muted; font-size: 12px; width: 80px; }
+                    Text { text: root.location != "" ? root.location : "—"; color: Theme.text-main; font-size: 13px; horizontal-stretch: 1; overflow: elide; }
+                }
+
+                HorizontalBox {
+                    padding: 0;
+                    Text { text: "Birthday"; color: Theme.text-muted; font-size: 12px; width: 80px; }
+                    Text { text: root.birth-date != "" ? root.birth-date : "—"; color: Theme.text-main; font-size: 13px; horizontal-stretch: 1; }
+                }
+            }
+
+            HorizontalBox {
+                padding: 0;
+                spacing: 8px;
+
+                Rectangle {
+                    background: Theme.bg-surface;
+                    border-radius: 10px;
+                    border-width: 1px;
+                    border-color: Theme.border-subtle;
+                    horizontal-stretch: 1;
+                    VerticalBox {
+                        padding: 10px;
+                        spacing: 2px;
+                        Text { text: root.contacts-count; color: Theme.text-main; font-size: 18px; font-weight: 700; horizontal-alignment: center; }
+                        Text { text: "Contacts"; color: Theme.text-muted; font-size: 11px; horizontal-alignment: center; }
+                    }
+                }
+
+                Rectangle {
+                    background: Theme.bg-surface;
+                    border-radius: 10px;
+                    border-width: 1px;
+                    border-color: Theme.border-subtle;
+                    horizontal-stretch: 1;
+                    VerticalBox {
+                        padding: 10px;
+                        spacing: 2px;
+                        Text { text: root.gifts-count; color: Theme.text-main; font-size: 18px; font-weight: 700; horizontal-alignment: center; }
+                        Text { text: "Gifts"; color: Theme.text-muted; font-size: 11px; horizontal-alignment: center; }
+                    }
+                }
+
+                Rectangle {
+                    background: Theme.bg-surface;
+                    border-radius: 10px;
+                    border-width: 1px;
+                    border-color: Theme.border-subtle;
+                    horizontal-stretch: 1;
+                    VerticalBox {
+                        padding: 10px;
+                        spacing: 2px;
+                        Text { text: root.lists-count; color: Theme.text-main; font-size: 18px; font-weight: 700; horizontal-alignment: center; }
+                        Text { text: "List items"; color: Theme.text-muted; font-size: 11px; horizontal-alignment: center; }
+                    }
+                }
+            }
+
+            AppButton {
+                text: "Open Profile";
+                primary: true;
+                clicked => { root.open-profile(); }
+            }
+        }
+    }
+}

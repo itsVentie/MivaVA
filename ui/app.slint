@@ -1,0 +1,929 @@
+import { VerticalBox, HorizontalBox, LineEdit, ScrollView } from "std-widgets.slint";
+import {
+    Section,
+    ProfileTab,
+    ActivityStat,
+    ProfileActivity,
+    ProfileAccounts,
+    GiftsTab,
+    ListsTab,
+    NotesTab,
+    EventsTab,
+    FinanceTab,
+    VaultTab,
+    BookmarksTab,
+    FilesTab,
+    GamesSectionTab,
+    HabitsTab,
+    ProjectsTab,
+    SettingsTab,
+    Contact,
+    Gift,
+    VaultListItem,
+    GameItem,
+    HabitItem,
+    ProjectItem
+} from "sections/types.slint";
+import { ProfileOverview } from "sections/profile/overview.slint";
+import { ProfileContacts } from "sections/profile/contacts.slint";
+import { ProfileActivityView } from "sections/profile/activity.slint";
+import { ProfileAccountsView } from "sections/profile/accounts.slint";
+import { GiftsIdeas } from "sections/gifts/ideas.slint";
+import { GiftsPurchased } from "sections/gifts/purchased.slint";
+import { ListsAllItems } from "sections/lists/all_items.slint";
+import { ListsActive } from "sections/lists/active.slint";
+import { ListsCompleted } from "sections/lists/completed.slint";
+import { SettingsGeneral } from "sections/settings/general.slint";
+import { SettingsSecurity } from "sections/settings/security.slint";
+import { SettingsBackup } from "sections/settings/backup.slint";
+import { Theme } from "theme.slint";
+import { AppButton } from "components/app_button.slint";
+import { ProfileModal } from "components/profile_modal.slint";
+import { ContactModal } from "components/contact_modal.slint";
+
+export {
+    Theme,
+    Section,
+    ProfileTab,
+    ActivityStat,
+    ProfileActivity,
+    ProfileAccounts,
+    GiftsTab,
+    ListsTab,
+    NotesTab,
+    EventsTab,
+    FinanceTab,
+    VaultTab,
+    BookmarksTab,
+    FilesTab,
+    GamesSectionTab,
+    HabitsTab,
+    ProjectsTab,
+    SettingsTab,
+    Contact,
+    Gift,
+    VaultListItem,
+    GameItem,
+    HabitItem,
+    ProjectItem
+}
+
+export component AppWindow inherits Window {
+    title: "MivaVa";
+    min-width: 920px;
+    min-height: 600px;
+    background: Theme.bg-app;
+
+    in-out property <Section> active-section: Section.profile;
+    in-out property <ProfileTab> profile-tab: ProfileTab.overview;
+    in-out property <GiftsTab> gifts-tab: GiftsTab.ideas;
+    in-out property <ListsTab> lists-tab: ListsTab.all;
+    in-out property <NotesTab> notes-tab: NotesTab.all;
+    in-out property <EventsTab> events-tab: EventsTab.upcoming;
+    in-out property <FinanceTab> finance-tab: FinanceTab.accounts;
+    in-out property <VaultTab> vault-tab: VaultTab.credentials;
+    in-out property <BookmarksTab> bookmarks-tab: BookmarksTab.links;
+    in-out property <FilesTab> files-tab: FilesTab.documents;
+    in-out property <GamesSectionTab> games-section-tab: GamesSectionTab.library;
+    in-out property <HabitsTab> habits-tab: HabitsTab.today;
+    in-out property <ProjectsTab> projects-tab: ProjectsTab.active;
+    in-out property <SettingsTab> settings-tab: SettingsTab.general;
+
+    in-out property <string> theme-name: "graphite";
+    property <bool> show-profile-modal: false;
+
+    in-out property <int> contacts-count: 0;
+    in-out property <int> gifts-count: 0;
+    in-out property <int> lists-count: 0;
+
+    in-out property <[Contact]> contacts: [];
+    in-out property <[Gift]> gifts: [];
+    in-out property <[VaultListItem]> list-items: [];
+    in-out property <[GameItem]> game-items: [];
+    in-out property <[HabitItem]> habit-items: [];
+    in-out property <[ProjectItem]> project-items: [];
+
+    in-out property <image> profile-avatar;
+    in-out property <bool> profile-has-avatar: false;
+    in-out property <string> profile-full-name: "";
+    in-out property <string> profile-display-name: "";
+    in-out property <string> profile-email: "";
+    in-out property <string> profile-phone: "";
+    in-out property <string> profile-birth-date: "";
+    in-out property <string> profile-location: "";
+    in-out property <string> profile-bio: "";
+    in-out property <ProfileActivity> profile-activity;
+    in-out property <ProfileAccounts> profile-accounts;
+    in-out property <bool> compact-mode: false;
+    in-out property <bool> auto-lock: true;
+
+    in-out property <string> contact-name-input: "";
+    in-out property <string> contact-note-input: "";
+    in-out property <bool> show-contact-modal: false;
+    in-out property <bool> contact-modal-edit: false;
+    in-out property <int> contact-modal-id: 0;
+    in-out property <string> contact-modal-name: "";
+    in-out property <string> contact-modal-email: "";
+    in-out property <string> contact-modal-phone: "";
+    in-out property <string> contact-modal-birthday: "";
+    in-out property <string> contact-modal-note: "";
+    in-out property <string> contact-modal-avatar-path: "";
+    in-out property <image> contact-modal-avatar;
+    in-out property <bool> contact-modal-has-avatar: false;
+    in-out property <string> contact-search-query: "";
+
+    in-out property <string> gift-contact-input: "";
+    in-out property <string> gift-title-input: "";
+
+    in-out property <string> list-name-input: "";
+    in-out property <string> list-item-input: "";
+
+    in-out property <string> game-title-input: "";
+    in-out property <string> game-platform-input: "";
+
+    callback navigate(Section);
+    callback open-add-contact();
+    callback open-edit-contact(Contact);
+    callback pick-contact-avatar();
+    callback clear-contact-avatar();
+    callback save-contact(int, string, string, string, string, string, string);
+    callback set-theme(string);
+    callback add-contact(string, string);
+    callback remove-contact(int);
+    callback save-accounts(string, string, string);
+    callback toggle-account-sync();
+    callback unlink-github();
+    callback export-vault-snapshot();
+    callback pick-avatar();
+    callback clear-avatar();
+    callback add-gift(string, string);
+    callback toggle-gift(int);
+    callback update-contact(int, string, string);
+    callback add-list-item(string, string);
+    callback toggle-list-item(int);
+    callback add-game(string, string);
+    callback cycle-game-status(int);
+    callback save-profile();
+
+    HorizontalBox {
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        spacing: 0;
+
+        Rectangle {
+            width: 224px;
+            background: Theme.bg-sidebar;
+
+            VerticalBox {
+                width: 100%;
+                height: 100%;
+                padding: 16px;
+                spacing: 10px;
+
+                Text {
+                    text: "MivaVa";
+                    font-size: 20px;
+                    font-weight: 700;
+                    color: Theme.text-main;
+                }
+
+                Rectangle {
+                    height: 1px;
+                    background: Theme.border;
+                }
+
+                ScrollView {
+                    vertical-stretch: 1;
+
+                    VerticalBox {
+                        padding: 0;
+                        spacing: 6px;
+
+                        AppButton {
+                            text: "Profile";
+                            align-left: true;
+                            has-icon: true;
+                            icon: @image-url("../public/svg/profile.svg");
+                            active: root.active-section == Section.profile;
+                            clicked => { root.navigate(Section.profile); }
+                        }
+                        AppButton {
+                            text: "Gifts";
+                            align-left: true;
+                            has-icon: true;
+                            icon: @image-url("../public/svg/gifts.svg");
+                            active: root.active-section == Section.gifts;
+                            clicked => { root.navigate(Section.gifts); }
+                        }
+                        AppButton {
+                            text: "Lists";
+                            align-left: true;
+                            has-icon: true;
+                            icon: @image-url("../public/svg/lists.svg");
+                            active: root.active-section == Section.lists;
+                            clicked => { root.navigate(Section.lists); }
+                        }
+                        AppButton {
+                            text: "Notes";
+                            align-left: true;
+                            has-icon: true;
+                            icon: @image-url("../public/svg/notes.svg");
+                            active: root.active-section == Section.notes;
+                            clicked => { root.navigate(Section.notes); }
+                        }
+                        AppButton {
+                            text: "Events";
+                            align-left: true;
+                            has-icon: true;
+                            icon: @image-url("../public/svg/events.svg");
+                            active: root.active-section == Section.events;
+                            clicked => { root.navigate(Section.events); }
+                        }
+                        AppButton {
+                            text: "Finance";
+                            align-left: true;
+                            has-icon: true;
+                            icon: @image-url("../public/svg/finance.svg");
+                            active: root.active-section == Section.finance;
+                            clicked => { root.navigate(Section.finance); }
+                        }
+                        AppButton {
+                            text: "Vault";
+                            align-left: true;
+                            has-icon: true;
+                            icon: @image-url("../public/svg/vault.svg");
+                            active: root.active-section == Section.vault;
+                            clicked => { root.navigate(Section.vault); }
+                        }
+                        AppButton {
+                            text: "Bookmarks";
+                            align-left: true;
+                            has-icon: true;
+                            icon: @image-url("../public/svg/bookmarks.svg");
+                            active: root.active-section == Section.bookmarks;
+                            clicked => { root.navigate(Section.bookmarks); }
+                        }
+                        AppButton {
+                            text: "Files";
+                            align-left: true;
+                            has-icon: true;
+                            icon: @image-url("../public/svg/files.svg");
+                            active: root.active-section == Section.files;
+                            clicked => { root.navigate(Section.files); }
+                        }
+                        AppButton {
+                            text: "Games";
+                            align-left: true;
+                            has-icon: true;
+                            icon: @image-url("../public/svg/games.svg");
+                            active: root.active-section == Section.games;
+                            clicked => { root.navigate(Section.games); }
+                        }
+                        AppButton {
+                            text: "Habits";
+                            align-left: true;
+                            has-icon: true;
+                            icon: @image-url("../public/svg/habits.svg");
+                            active: root.active-section == Section.habits;
+                            clicked => { root.navigate(Section.habits); }
+                        }
+                        AppButton {
+                            text: "Projects";
+                            align-left: true;
+                            has-icon: true;
+                            icon: @image-url("../public/svg/projects.svg");
+                            active: root.active-section == Section.projects;
+                            clicked => { root.navigate(Section.projects); }
+                        }
+                        AppButton {
+                            text: "Settings";
+                            align-left: true;
+                            has-icon: true;
+                            icon: @image-url("../public/svg/settings.svg");
+                            active: root.active-section == Section.settings;
+                            clicked => { root.navigate(Section.settings); }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    height: 54px;
+                    background: card-touch.pressed ? Theme.btn-pressed : (card-touch.has-hover ? Theme.btn-hover : Theme.bg-card);
+                    border-radius: 10px;
+                    border-width: 1px;
+                    border-color: card-touch.has-hover ? Theme.accent-border : Theme.border-subtle;
+                    animate background, border-color { duration: 120ms; easing: ease-out; }
+
+                    HorizontalLayout {
+                        padding-left: 10px;
+                        padding-right: 10px;
+                        spacing: 10px;
+                        alignment: start;
+
+                        Rectangle {
+                            width: 34px;
+                            height: 34px;
+                            border-radius: 17px;
+                            y: (parent.height - self.height) / 2;
+                            background: Theme.bg-surface;
+                            border-width: 1px;
+                            border-color: Theme.accent-border;
+                            clip: true;
+
+                            if root.profile-has-avatar : Image {
+                                width: 100%;
+                                height: 100%;
+                                source: root.profile-avatar;
+                                image-fit: cover;
+                            }
+
+                            if !root.profile-has-avatar : Text {
+                                text: "MV";
+                                color: Theme.text-muted;
+                                font-size: 11px;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 1px;
+                            Text {
+                                text: root.profile-display-name != "" ? root.profile-display-name : (root.profile-full-name != "" ? root.profile-full-name : "Profile");
+                                color: Theme.text-main;
+                                font-size: 12px;
+                                font-weight: 600;
+                                overflow: elide;
+                            }
+                            Text {
+                                text: root.profile-email != "" ? root.profile-email : "View summary";
+                                color: Theme.text-muted;
+                                font-size: 10px;
+                                overflow: elide;
+                            }
+                        }
+                    }
+
+                    card-touch := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.show-profile-modal = true; }
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            width: 1px;
+            background: Theme.border-subtle;
+        }
+
+        Rectangle {
+            background: Theme.bg-app;
+            horizontal-stretch: 1;
+
+            VerticalBox {
+                width: 100%;
+                height: 100%;
+                padding: 22px;
+                spacing: 16px;
+
+                if root.active-section == Section.profile : VerticalBox {
+                    horizontal-stretch: 1;
+                    vertical-stretch: 1;
+                    spacing: 14px;
+                    Text { text: "Profile"; font-size: 24px; font-weight: 700; color: Theme.text-main; }
+                    HorizontalBox {
+                        padding: 0;
+                        spacing: 8px;
+                        AppButton { text: "Overview"; active: root.profile-tab == ProfileTab.overview; clicked => { root.profile-tab = ProfileTab.overview; } }
+                        AppButton { text: "Contacts"; active: root.profile-tab == ProfileTab.contacts; clicked => { root.profile-tab = ProfileTab.contacts; } }
+                        AppButton { text: "Activity"; active: root.profile-tab == ProfileTab.activity; clicked => { root.profile-tab = ProfileTab.activity; } }
+                        AppButton { text: "Accounts"; active: root.profile-tab == ProfileTab.accounts; clicked => { root.profile-tab = ProfileTab.accounts; } }
+                        Rectangle { horizontal-stretch: 1; }
+                    }
+
+                    if root.profile-tab == ProfileTab.overview : ProfileOverview {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        avatar <=> root.profile-avatar;
+                        has-avatar <=> root.profile-has-avatar;
+                        full-name <=> root.profile-full-name;
+                        display-name <=> root.profile-display-name;
+                        email <=> root.profile-email;
+                        phone <=> root.profile-phone;
+                        birth-date <=> root.profile-birth-date;
+                        location <=> root.profile-location;
+                        bio <=> root.profile-bio;
+                        save-profile => { root.save-profile(); }
+                        contacts-count: root.contacts-count;
+                        gifts-count: root.gifts-count;
+                        lists-count: root.lists-count;
+                        pick-avatar => { root.pick-avatar(); }
+                        clear-avatar => { root.clear-avatar(); }
+                    }
+
+                    if root.profile-tab == ProfileTab.contacts : ProfileContacts {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        contacts: root.contacts;
+                        search-query <=> root.contact-search-query;
+                        open-add-contact => { root.open-add-contact(); }
+                        edit-contact(c) => { root.open-edit-contact(c); }
+                        remove-contact(id) => { root.remove-contact(id); }
+                    }
+
+                    if root.profile-tab == ProfileTab.activity : ProfileActivityView {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        activity: root.profile-activity;
+                    }
+
+                    if root.profile-tab == ProfileTab.accounts : ProfileAccountsView {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        accounts: root.profile-accounts;
+                        compact-mode: root.compact-mode;
+                        save-accounts(gh, email, sync) => { root.save-accounts(gh, email, sync); }
+                        toggle-sync => { root.toggle-account-sync(); }
+                        unlink-github => { root.unlink-github(); }
+                        export-snapshot => { root.export-vault-snapshot(); }
+                    }
+                }
+
+                if root.active-section == Section.gifts : VerticalBox {
+                    horizontal-stretch: 1;
+                    vertical-stretch: 1;
+                    spacing: 14px;
+                    Text { text: "Gifts"; font-size: 24px; font-weight: 700; color: Theme.text-main; }
+                    HorizontalBox {
+                        padding: 0;
+                        spacing: 8px;
+                        AppButton { text: "Ideas"; active: root.gifts-tab == GiftsTab.ideas; clicked => { root.gifts-tab = GiftsTab.ideas; } }
+                        AppButton { text: "Purchased"; active: root.gifts-tab == GiftsTab.purchased; clicked => { root.gifts-tab = GiftsTab.purchased; } }
+                        AppButton { text: "Occasions"; active: root.gifts-tab == GiftsTab.occasions; clicked => { root.gifts-tab = GiftsTab.occasions; } }
+                        Rectangle { horizontal-stretch: 1; }
+                    }
+                    HorizontalBox {
+                        padding: 0;
+                        spacing: 8px;
+                        LineEdit { placeholder-text: "Recipient"; text <=> root.gift-contact-input; }
+                        LineEdit { placeholder-text: "Gift idea"; text <=> root.gift-title-input; }
+                        AppButton {
+                            text: "Add";
+                            primary: true;
+                            clicked => {
+                                if (root.gift-title-input != "") {
+                                    root.add-gift(root.gift-contact-input, root.gift-title-input);
+                                    root.gift-contact-input = "";
+                                    root.gift-title-input = "";
+                                }
+                            }
+                        }
+                    }
+
+                    if root.gifts-tab == GiftsTab.ideas : GiftsIdeas {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        gifts: root.gifts;
+                        toggle-gift(id) => { root.toggle-gift(id); }
+                    }
+
+                    if root.gifts-tab == GiftsTab.purchased : GiftsPurchased {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        gifts: root.gifts;
+                        toggle-gift(id) => { root.toggle-gift(id); }
+                    }
+
+                    if root.gifts-tab == GiftsTab.occasions : Rectangle {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        background: Theme.bg-card;
+                        border-radius: 12px;
+                        border-width: 1px;
+                        border-color: Theme.border;
+                        VerticalBox {
+                            padding: 18px;
+                            Text { text: "Occasions & Birthdays"; color: Theme.text-secondary; font-size: 15px; font-weight: 600; }
+                            Text { text: "In development."; color: Theme.text-muted; font-size: 13px; }
+                        }
+                    }
+                }
+
+                if root.active-section == Section.lists : VerticalBox {
+                    horizontal-stretch: 1;
+                    vertical-stretch: 1;
+                    spacing: 14px;
+                    Text { text: "Lists"; font-size: 24px; font-weight: 700; color: Theme.text-main; }
+                    HorizontalBox {
+                        padding: 0;
+                        spacing: 8px;
+                        AppButton { text: "All Items"; active: root.lists-tab == ListsTab.all; clicked => { root.lists-tab = ListsTab.all; } }
+                        AppButton { text: "Active"; active: root.lists-tab == ListsTab.active; clicked => { root.lists-tab = ListsTab.active; } }
+                        AppButton { text: "Completed"; active: root.lists-tab == ListsTab.completed; clicked => { root.lists-tab = ListsTab.completed; } }
+                        Rectangle { horizontal-stretch: 1; }
+                    }
+                    HorizontalBox {
+                        padding: 0;
+                        spacing: 8px;
+                        LineEdit { placeholder-text: "List name"; text <=> root.list-name-input; }
+                        LineEdit { placeholder-text: "Item"; text <=> root.list-item-input; }
+                        AppButton {
+                            text: "Add";
+                            primary: true;
+                            clicked => {
+                                if (root.list-item-input != "") {
+                                    root.add-list-item(root.list-name-input, root.list-item-input);
+                                    root.list-item-input = "";
+                                }
+                            }
+                        }
+                    }
+
+                    if root.lists-tab == ListsTab.all : ListsAllItems {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        items: root.list-items;
+                        toggle-list-item(id) => { root.toggle-list-item(id); }
+                    }
+
+                    if root.lists-tab == ListsTab.active : ListsActive {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        items: root.list-items;
+                        toggle-list-item(id) => { root.toggle-list-item(id); }
+                    }
+
+                    if root.lists-tab == ListsTab.completed : ListsCompleted {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        items: root.list-items;
+                        toggle-list-item(id) => { root.toggle-list-item(id); }
+                    }
+                }
+
+                if root.active-section == Section.notes : VerticalBox {
+                    horizontal-stretch: 1;
+                    vertical-stretch: 1;
+                    spacing: 14px;
+                    Text { text: "Notes"; font-size: 24px; font-weight: 700; color: Theme.text-main; }
+                    HorizontalBox {
+                        padding: 0;
+                        spacing: 8px;
+                        AppButton { text: "All Notes"; active: root.notes-tab == NotesTab.all; clicked => { root.notes-tab = NotesTab.all; } }
+                        AppButton { text: "Pinned"; active: root.notes-tab == NotesTab.pinned; clicked => { root.notes-tab = NotesTab.pinned; } }
+                        AppButton { text: "Archive"; active: root.notes-tab == NotesTab.archive; clicked => { root.notes-tab = NotesTab.archive; } }
+                        Rectangle { horizontal-stretch: 1; }
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        background: Theme.bg-card;
+                        border-radius: 12px;
+                        border-width: 1px;
+                        border-color: Theme.border;
+                        VerticalBox {
+                            padding: 18px;
+                            spacing: 6px;
+                            Text { text: "Notes workspace"; color: Theme.text-secondary; font-size: 15px; font-weight: 600; }
+                            Text { text: "In development."; color: Theme.text-muted; font-size: 13px; }
+                        }
+                    }
+                }
+
+                if root.active-section == Section.events : VerticalBox {
+                    horizontal-stretch: 1;
+                    vertical-stretch: 1;
+                    spacing: 14px;
+                    Text { text: "Events"; font-size: 24px; font-weight: 700; color: Theme.text-main; }
+                    HorizontalBox {
+                        padding: 0;
+                        spacing: 8px;
+                        AppButton { text: "Upcoming"; active: root.events-tab == EventsTab.upcoming; clicked => { root.events-tab = EventsTab.upcoming; } }
+                        AppButton { text: "Birthdays"; active: root.events-tab == EventsTab.birthdays; clicked => { root.events-tab = EventsTab.birthdays; } }
+                        AppButton { text: "History"; active: root.events-tab == EventsTab.history; clicked => { root.events-tab = EventsTab.history; } }
+                        Rectangle { horizontal-stretch: 1; }
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        background: Theme.bg-card;
+                        border-radius: 12px;
+                        border-width: 1px;
+                        border-color: Theme.border;
+                        VerticalBox {
+                            padding: 18px;
+                            spacing: 6px;
+                            Text { text: "Calendar & reminders"; color: Theme.text-secondary; font-size: 15px; font-weight: 600; }
+                            Text { text: "In development."; color: Theme.text-muted; font-size: 13px; }
+                        }
+                    }
+                }
+
+                if root.active-section == Section.finance : VerticalBox {
+                    horizontal-stretch: 1;
+                    vertical-stretch: 1;
+                    spacing: 14px;
+                    Text { text: "Finance"; font-size: 24px; font-weight: 700; color: Theme.text-main; }
+                    HorizontalBox {
+                        padding: 0;
+                        spacing: 8px;
+                        AppButton { text: "Accounts"; active: root.finance-tab == FinanceTab.accounts; clicked => { root.finance-tab = FinanceTab.accounts; } }
+                        AppButton { text: "Subscriptions"; active: root.finance-tab == FinanceTab.subscriptions; clicked => { root.finance-tab = FinanceTab.subscriptions; } }
+                        AppButton { text: "Budgets"; active: root.finance-tab == FinanceTab.budgets; clicked => { root.finance-tab = FinanceTab.budgets; } }
+                        Rectangle { horizontal-stretch: 1; }
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        background: Theme.bg-card;
+                        border-radius: 12px;
+                        border-width: 1px;
+                        border-color: Theme.border;
+                        VerticalBox {
+                            padding: 18px;
+                            spacing: 6px;
+                            Text { text: "Personal finance"; color: Theme.text-secondary; font-size: 15px; font-weight: 600; }
+                            Text { text: "In development."; color: Theme.text-muted; font-size: 13px; }
+                        }
+                    }
+                }
+
+                if root.active-section == Section.vault : VerticalBox {
+                    horizontal-stretch: 1;
+                    vertical-stretch: 1;
+                    spacing: 14px;
+                    Text { text: "Vault"; font-size: 24px; font-weight: 700; color: Theme.text-main; }
+                    HorizontalBox {
+                        padding: 0;
+                        spacing: 8px;
+                        AppButton { text: "Credentials"; active: root.vault-tab == VaultTab.credentials; clicked => { root.vault-tab = VaultTab.credentials; } }
+                        AppButton { text: "Keys"; active: root.vault-tab == VaultTab.keys; clicked => { root.vault-tab = VaultTab.keys; } }
+                        AppButton { text: "Recovery"; active: root.vault-tab == VaultTab.recovery; clicked => { root.vault-tab = VaultTab.recovery; } }
+                        Rectangle { horizontal-stretch: 1; }
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        background: Theme.bg-card;
+                        border-radius: 12px;
+                        border-width: 1px;
+                        border-color: Theme.border;
+                        VerticalBox {
+                            padding: 18px;
+                            spacing: 6px;
+                            Text { text: "Encrypted entries"; color: Theme.text-secondary; font-size: 15px; font-weight: 600; }
+                            Text { text: "In development."; color: Theme.text-muted; font-size: 13px; }
+                        }
+                    }
+                }
+
+                if root.active-section == Section.bookmarks : VerticalBox {
+                    horizontal-stretch: 1;
+                    vertical-stretch: 1;
+                    spacing: 14px;
+                    Text { text: "Bookmarks"; font-size: 24px; font-weight: 700; color: Theme.text-main; }
+                    HorizontalBox {
+                        padding: 0;
+                        spacing: 8px;
+                        AppButton { text: "Links"; active: root.bookmarks-tab == BookmarksTab.links; clicked => { root.bookmarks-tab = BookmarksTab.links; } }
+                        AppButton { text: "Reading"; active: root.bookmarks-tab == BookmarksTab.reading; clicked => { root.bookmarks-tab = BookmarksTab.reading; } }
+                        AppButton { text: "Tools"; active: root.bookmarks-tab == BookmarksTab.tools; clicked => { root.bookmarks-tab = BookmarksTab.tools; } }
+                        Rectangle { horizontal-stretch: 1; }
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        background: Theme.bg-card;
+                        border-radius: 12px;
+                        border-width: 1px;
+                        border-color: Theme.border;
+                        VerticalBox {
+                            padding: 18px;
+                            spacing: 6px;
+                            Text { text: "Saved links"; color: Theme.text-secondary; font-size: 15px; font-weight: 600; }
+                            Text { text: "In development."; color: Theme.text-muted; font-size: 13px; }
+                        }
+                    }
+                }
+
+                if root.active-section == Section.files : VerticalBox {
+                    horizontal-stretch: 1;
+                    vertical-stretch: 1;
+                    spacing: 14px;
+                    Text { text: "Files"; font-size: 24px; font-weight: 700; color: Theme.text-main; }
+                    HorizontalBox {
+                        padding: 0;
+                        spacing: 8px;
+                        AppButton { text: "Documents"; active: root.files-tab == FilesTab.documents; clicked => { root.files-tab = FilesTab.documents; } }
+                        AppButton { text: "Receipts"; active: root.files-tab == FilesTab.receipts; clicked => { root.files-tab = FilesTab.receipts; } }
+                        AppButton { text: "Files"; active: root.files-tab == FilesTab.files; clicked => { root.files-tab = FilesTab.files; } }
+                        Rectangle { horizontal-stretch: 1; }
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        background: Theme.bg-card;
+                        border-radius: 12px;
+                        border-width: 1px;
+                        border-color: Theme.border;
+                        VerticalBox {
+                            padding: 18px;
+                            spacing: 6px;
+                            Text { text: "Files & attachments"; color: Theme.text-secondary; font-size: 15px; font-weight: 600; }
+                            Text { text: "In development."; color: Theme.text-muted; font-size: 13px; }
+                        }
+                    }
+                }
+
+                if root.active-section == Section.games : VerticalBox {
+                    horizontal-stretch: 1;
+                    vertical-stretch: 1;
+                    spacing: 14px;
+                    Text { text: "Games"; font-size: 24px; font-weight: 700; color: Theme.text-main; }
+                    HorizontalBox {
+                        padding: 0;
+                        spacing: 8px;
+                        AppButton { text: "Library"; active: root.games-section-tab == GamesSectionTab.library; clicked => { root.games-section-tab = GamesSectionTab.library; } }
+                        AppButton { text: "Backlog"; active: root.games-section-tab == GamesSectionTab.backlog; clicked => { root.games-section-tab = GamesSectionTab.backlog; } }
+                        AppButton { text: "Completed"; active: root.games-section-tab == GamesSectionTab.completed; clicked => { root.games-section-tab = GamesSectionTab.completed; } }
+                        Rectangle { horizontal-stretch: 1; }
+                    }
+                    HorizontalBox {
+                        padding: 0;
+                        spacing: 8px;
+                        LineEdit { placeholder-text: "Game title"; text <=> root.game-title-input; }
+                        LineEdit { placeholder-text: "Platform"; text <=> root.game-platform-input; }
+                        AppButton {
+                            text: "Add";
+                            primary: true;
+                            clicked => {
+                                if (root.game-title-input != "") {
+                                    root.add-game(root.game-title-input, root.game-platform-input);
+                                    root.game-title-input = "";
+                                    root.game-platform-input = "";
+                                }
+                            }
+                        }
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        background: Theme.bg-card;
+                        border-radius: 12px;
+                        border-width: 1px;
+                        border-color: Theme.border;
+                        VerticalBox {
+                            padding: 18px;
+                            spacing: 8px;
+                            for g in root.game-items : HorizontalBox {
+                                padding: 4px;
+                                spacing: 8px;
+                                Text { text: g.title; color: Theme.text-main; horizontal-stretch: 1; }
+                                Text { text: g.platform; color: Theme.text-muted; }
+                                AppButton {
+                                    text: g.status;
+                                    clicked => { root.cycle-game-status(g.id); }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if root.active-section == Section.habits : VerticalBox {
+                    horizontal-stretch: 1;
+                    vertical-stretch: 1;
+                    spacing: 14px;
+                    Text { text: "Habits"; font-size: 24px; font-weight: 700; color: Theme.text-main; }
+                    HorizontalBox {
+                        padding: 0;
+                        spacing: 8px;
+                        AppButton { text: "Today"; active: root.habits-tab == HabitsTab.today; clicked => { root.habits-tab = HabitsTab.today; } }
+                        AppButton { text: "Streaks"; active: root.habits-tab == HabitsTab.streaks; clicked => { root.habits-tab = HabitsTab.streaks; } }
+                        AppButton { text: "History"; active: root.habits-tab == HabitsTab.history; clicked => { root.habits-tab = HabitsTab.history; } }
+                        Rectangle { horizontal-stretch: 1; }
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        background: Theme.bg-card;
+                        border-radius: 12px;
+                        border-width: 1px;
+                        border-color: Theme.border;
+                        VerticalBox {
+                            padding: 18px;
+                            spacing: 6px;
+                            Text { text: "Daily habits"; color: Theme.text-secondary; font-size: 15px; font-weight: 600; }
+                            Text { text: "In development."; color: Theme.text-muted; font-size: 13px; }
+                        }
+                    }
+                }
+
+                if root.active-section == Section.projects : VerticalBox {
+                    horizontal-stretch: 1;
+                    vertical-stretch: 1;
+                    spacing: 14px;
+                    Text { text: "Projects"; font-size: 24px; font-weight: 700; color: Theme.text-main; }
+                    HorizontalBox {
+                        padding: 0;
+                        spacing: 8px;
+                        AppButton { text: "Active"; active: root.projects-tab == ProjectsTab.active; clicked => { root.projects-tab = ProjectsTab.active; } }
+                        AppButton { text: "Ideas"; active: root.projects-tab == ProjectsTab.ideas; clicked => { root.projects-tab = ProjectsTab.ideas; } }
+                        AppButton { text: "Archived"; active: root.projects-tab == ProjectsTab.archived; clicked => { root.projects-tab = ProjectsTab.archived; } }
+                        Rectangle { horizontal-stretch: 1; }
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        background: Theme.bg-card;
+                        border-radius: 12px;
+                        border-width: 1px;
+                        border-color: Theme.border;
+                        VerticalBox {
+                            padding: 18px;
+                            spacing: 6px;
+                            Text { text: "Projects"; color: Theme.text-secondary; font-size: 15px; font-weight: 600; }
+                            Text { text: "In development."; color: Theme.text-muted; font-size: 13px; }
+                        }
+                    }
+                }
+
+               if root.active-section == Section.settings : VerticalBox {
+                    horizontal-stretch: 1;
+                    vertical-stretch: 1;
+                    spacing: 14px;
+
+                    Text { text: "Settings"; font-size: 24px; font-weight: 700; color: Theme.text-main; }
+
+                    HorizontalBox {
+                        padding: 0;
+                        spacing: 8px;
+                        AppButton { text: "General"; active: root.settings-tab == SettingsTab.general; clicked => { root.settings-tab = SettingsTab.general; } }
+                        AppButton { text: "Security"; active: root.settings-tab == SettingsTab.security; clicked => { root.settings-tab = SettingsTab.security; } }
+                        AppButton { text: "Backup"; active: root.settings-tab == SettingsTab.backup; clicked => { root.settings-tab = SettingsTab.backup; } }
+                        Rectangle { horizontal-stretch: 1; }
+                    }
+
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+
+                        if root.settings-tab == SettingsTab.general : SettingsGeneral {
+                            width: parent.width;
+                            height: parent.height;
+                            theme-name <=> root.theme-name;
+                            set-theme(name) => { root.set-theme(name); }
+                        }
+                        if root.settings-tab == SettingsTab.security : SettingsSecurity {
+                            width: parent.width;
+                            height: parent.height;
+                            auto-lock <=> root.auto-lock;
+                        }
+                        if root.settings-tab == SettingsTab.backup : SettingsBackup {
+                            width: parent.width;
+                            height: parent.height;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if root.show-profile-modal : ProfileModal {
+        full-name: root.profile-full-name;
+        display-name: root.profile-display-name;
+        email: root.profile-email;
+        phone: root.profile-phone;
+        birth-date: root.profile-birth-date;
+        location: root.profile-location;
+        bio: root.profile-bio;
+        avatar: root.profile-avatar;
+        has-avatar: root.profile-has-avatar;
+        contacts-count: root.contacts-count;
+        gifts-count: root.gifts-count;
+        lists-count: root.lists-count;
+        close => { root.show-profile-modal = false; }
+    }
+
+    if root.show-contact-modal : ContactModal {
+        is-edit: root.contact-modal-edit;
+        contact-id <=> root.contact-modal-id;
+        name <=> root.contact-modal-name;
+        email <=> root.contact-modal-email;
+        phone <=> root.contact-modal-phone;
+        birthday <=> root.contact-modal-birthday;
+        note <=> root.contact-modal-note;
+        avatar-path <=> root.contact-modal-avatar-path;
+        avatar <=> root.contact-modal-avatar;
+        has-avatar <=> root.contact-modal-has-avatar;
+        close => { root.show-contact-modal = false; }
+        pick-avatar => { root.pick-contact-avatar(); }
+        clear-avatar => { root.clear-contact-avatar(); }
+        submit(id, name, email, phone, birthday, note, avatar-path) => {
+            root.save-contact(id, name, email, phone, birthday, note, avatar-path);
+        }
+    }
+}

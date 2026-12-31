@@ -1,0 +1,172 @@
+export enum Section {
+    profile,
+    gifts,
+    lists,
+    notes,
+    events,
+    finance,
+    vault,
+    bookmarks,
+    files,
+    games,
+    habits,
+    projects,
+    settings,
+}
+
+export struct ThemeOption {
+    key: string,
+    label: string,
+}
+
+export enum ProfileTab {
+    overview,
+    contacts,
+    activity,
+    accounts,
+}
+
+export struct ActivityStat {
+    label: string,
+    total: int,
+    done: int,
+}
+
+export struct ProfileActivity {
+    contacts-count: int,
+    gifts-total: int,
+    gifts-done: int,
+    lists-total: int,
+    lists-done: int,
+    db-path: string,
+    stats: [ActivityStat],
+}
+
+export struct ProfileAccounts {
+    github: string,
+    email: string,
+    sync-status: string,
+}
+
+export enum GiftsTab {
+    ideas,
+    purchased,
+    occasions,
+}
+
+export enum ListsTab {
+    all,
+    active,
+    completed,
+}
+
+export enum NotesTab {
+    all,
+    pinned,
+    archive,
+}
+
+export enum EventsTab {
+    upcoming,
+    birthdays,
+    history,
+}
+
+export enum FinanceTab {
+    accounts,
+    subscriptions,
+    budgets,
+}
+
+export enum VaultTab {
+    credentials,
+    keys,
+    recovery,
+}
+
+export enum BookmarksTab {
+    links,
+    reading,
+    tools,
+}
+
+export enum FilesTab {
+    documents,
+    receipts,
+    files,
+}
+
+export enum SettingsTab {
+    general,
+    security,
+    backup,
+}
+
+export struct Contact {
+    id: int,
+    name: string,
+    email: string,
+    phone: string,
+    birthday: string,
+    note: string,
+    avatar-path: string,
+    avatar: image,
+    has-avatar: bool,
+}
+
+export struct Gift {
+    id: int,
+    contact-name: string,
+    title: string,
+    done: bool,
+}
+
+export struct VaultListItem {
+    id: int,
+    list-name: string,
+    text: string,
+    done: bool,
+}
+
+export enum GamesSectionTab {
+    library,
+    backlog,
+    completed,
+}
+
+export enum HabitsTab {
+    today,
+    streaks,
+    history,
+}
+
+export enum ProjectsTab {
+    active,
+    ideas,
+    done,
+    archived
+}
+
+export struct GameItem {
+    id: int,
+    title: string,
+    platform: string,
+    status: string,
+    rating: int,
+    note: string,
+}
+
+export struct HabitItem {
+    id: int,
+    title: string,
+    streak: int,
+    done-today: bool,
+}
+
+export struct ProjectItem {
+    id: int,
+    name: string,
+    stack: string,
+    status: string,
+    note: string,
+}

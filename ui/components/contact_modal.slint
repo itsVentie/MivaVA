@@ -1,0 +1,197 @@
+import { VerticalBox, HorizontalBox, ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { AppButton } from "./app_button.slint";
+import { AppInput } from "./app_input.slint";
+
+export component ContactModal inherits Rectangle {
+    in property <bool> is-edit: false;
+    in-out property <int> contact-id: 0;
+    in-out property <string> name: "";
+    in-out property <string> email: "";
+    in-out property <string> phone: "";
+    in-out property <string> birthday: "";
+    in-out property <string> note: "";
+    in-out property <string> avatar-path: "";
+    in-out property <image> avatar;
+    in-out property <bool> has-avatar: false;
+
+    callback close();
+    callback pick-avatar();
+    callback clear-avatar();
+    callback submit(int, string, string, string, string, string, string);
+
+    background: #00000099;
+
+    TouchArea {
+        clicked => { root.close(); }
+    }
+
+    Rectangle {
+        width: min(540px, root.width - 48px);
+        height: min(620px, root.height - 48px);
+        background: Theme.bg-card;
+        border-radius: 14px;
+        border-width: 1px;
+        border-color: Theme.border;
+
+        TouchArea {}
+
+        VerticalBox {
+            padding: 22px;
+            spacing: 14px;
+
+            HorizontalBox {
+                padding: 0;
+                Text {
+                    text: root.is-edit ? "Edit Contact" : "New Contact";
+                    color: Theme.text-main;
+                    font-size: 19px;
+                    font-weight: 700;
+                    horizontal-stretch: 1;
+                }
+                AppButton {
+                    text: "Close";
+                    clicked => { root.close(); }
+                }
+            }
+
+            Rectangle {
+                height: 1px;
+                background: Theme.border-subtle;
+            }
+
+            ScrollView {
+                vertical-stretch: 1;
+
+                VerticalBox {
+                    padding: 2px;
+                    spacing: 12px;
+
+                    HorizontalBox {
+                        padding: 0;
+                        spacing: 14px;
+                        alignment: start;
+
+                        Rectangle {
+                            width: 68px;
+                            height: 68px;
+                            border-radius: 34px;
+                            background: Theme.bg-surface;
+                            border-width: 1px;
+                            border-color: Theme.accent-border;
+                            clip: true;
+
+                            if root.has-avatar : Image {
+                                width: 100%;
+                                height: 100%;
+                                source: root.avatar;
+                                image-fit: cover;
+                            }
+
+                            if !root.has-avatar : Text {
+                                text: "CT";
+                                color: Theme.text-muted;
+                                font-size: 18px;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        VerticalBox {
+                            padding: 0;
+                            spacing: 6px;
+                            alignment: center;
+                            Text {
+                                text: "Contact Avatar";
+                                color: Theme.text-secondary;
+                                font-size: 13px;
+                                font-weight: 600;
+                            }
+                            HorizontalBox {
+                                padding: 0;
+                                spacing: 8px;
+                                AppButton {
+                                    text: "Choose Photo";
+                                    clicked => { root.pick-avatar(); }
+                                }
+                                if root.has-avatar : AppButton {
+                                    text: "Remove";
+                                    clicked => { root.clear-avatar(); }
+                                }
+                            }
+                        }
+                    }
+
+                    VerticalBox {
+                        padding: 0;
+                        spacing: 4px;
+                        Text { text: "Full Name *"; color: Theme.text-muted; font-size: 12px; }
+                        AppInput { placeholder: "Name"; text <=> root.name; }
+                    }
+
+                    HorizontalBox {
+                        padding: 0;
+                        spacing: 10px;
+                        VerticalBox {
+                            padding: 0;
+                            spacing: 4px;
+                            horizontal-stretch: 1;
+                            Text { text: "Email"; color: Theme.text-muted; font-size: 12px; }
+                            AppInput { placeholder: "name@example.com"; text <=> root.email; }
+                        }
+                        VerticalBox {
+                            padding: 0;
+                            spacing: 4px;
+                            horizontal-stretch: 1;
+                            Text { text: "Phone"; color: Theme.text-muted; font-size: 12px; }
+                            AppInput { placeholder: "+7 700 000 0000"; text <=> root.phone; }
+                        }
+                    }
+
+                    VerticalBox {
+                        padding: 0;
+                        spacing: 4px;
+                        Text { text: "Birthday"; color: Theme.text-muted; font-size: 12px; }
+                        AppInput { placeholder: "YYYY-MM-DD"; text <=> root.birthday; }
+                    }
+
+                    VerticalBox {
+                        padding: 0;
+                        spacing: 4px;
+                        Text { text: "Notes"; color: Theme.text-muted; font-size: 12px; }
+                        AppInput { placeholder: "Role, preferences, context..."; text <=> root.note; }
+                    }
+                }
+            }
+
+            HorizontalBox {
+                padding: 0;
+                spacing: 8px;
+                alignment: end;
+
+                AppButton {
+                    text: "Cancel";
+                    clicked => { root.close(); }
+                }
+                AppButton {
+                    text: root.is-edit ? "Save Changes" : "Add Contact";
+                    primary: true;
+                    clicked => {
+                        if (root.name != "") {
+                            root.submit(
+                                root.contact-id,
+                                root.name,
+                                root.email,
+                                root.phone,
+                                root.birthday,
+                                root.note,
+                                root.avatar-path
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

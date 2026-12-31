@@ -1,0 +1,383 @@
+import { VerticalBox, HorizontalBox, ScrollView } from "std-widgets.slint";
+import { Theme } from "../../theme.slint";
+import { AppButton } from "../../components/app_button.slint";
+import { AppInput } from "../../components/app_input.slint";
+
+export component ProfileOverview inherits Rectangle {
+    in-out property <image> avatar;
+    in-out property <bool> has-avatar: false;
+    in-out property <string> full-name: "";
+    in-out property <string> display-name: "";
+    in-out property <string> email: "";
+    in-out property <string> phone: "";
+    in-out property <string> birth-date: "";
+    in-out property <string> location: "";
+    in-out property <string> bio: "";
+
+    in property <int> contacts-count: 0;
+    in property <int> gifts-count: 0;
+    in property <int> lists-count: 0;
+
+    property <bool> is-editing: false;
+    property <string> draft-full-name: "";
+    property <string> draft-display-name: "";
+    property <string> draft-email: "";
+    property <string> draft-phone: "";
+    property <string> draft-birth-date: "";
+    property <string> draft-location: "";
+    property <string> draft-bio: "";
+
+    callback pick-avatar();
+    callback clear-avatar();
+    callback save-profile();
+
+    background: Theme.bg-card;
+    border-radius: 14px;
+    border-width: 1px;
+    border-color: Theme.border;
+    animate background, border-color { duration: 140ms; easing: ease-out; }
+
+    ScrollView {
+        VerticalBox {
+            padding: 24px;
+            spacing: 20px;
+
+            HorizontalBox {
+                padding: 0;
+                spacing: 18px;
+                alignment: start;
+
+                Rectangle {
+                    width: 84px;
+                    height: 84px;
+                    border-radius: 42px;
+                    background: Theme.bg-surface;
+                    border-width: 1px;
+                    border-color: Theme.accent-border;
+                    clip: true;
+
+                    if root.has-avatar : Image {
+                        width: 100%;
+                        height: 100%;
+                        source: root.avatar;
+                        image-fit: cover;
+                    }
+
+                    if !root.has-avatar : Text {
+                        text: root.full-name != "" ? "?" : "MV";
+                        color: Theme.text-muted;
+                        font-size: 24px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                VerticalBox {
+                    padding: 0;
+                    spacing: 6px;
+                    alignment: center;
+                    horizontal-stretch: 1;
+
+                    Text {
+                        text: root.full-name != "" ? root.full-name : "Your Profile";
+                        color: Theme.text-main;
+                        font-size: 20px;
+                        font-weight: 700;
+                        overflow: elide;
+                    }
+
+                    Text {
+                        text: root.email != "" ? root.email : "Add your email address";
+                        color: Theme.text-muted;
+                        font-size: 13px;
+                        overflow: elide;
+                    }
+
+                    HorizontalBox {
+                        padding: 0;
+                        spacing: 8px;
+
+                        AppButton {
+                            text: "Upload Photo";
+                            clicked => { root.pick-avatar(); }
+                        }
+
+                        if root.has-avatar : AppButton {
+                            text: "Remove";
+                            clicked => { root.clear-avatar(); }
+                        }
+                    }
+                }
+
+                VerticalBox {
+                    padding: 0;
+                    alignment: start;
+                    spacing: 8px;
+
+                    if !root.is-editing : Rectangle {
+                        width: 36px;
+                        height: 36px;
+                        border-radius: 9px;
+                        background: edit-touch.pressed ? Theme.btn-pressed : (edit-touch.has-hover ? Theme.btn-hover : Theme.btn-idle);
+                        border-width: 1px;
+                        border-color: edit-touch.has-hover ? Theme.accent-border : Theme.border;
+                        animate background, border-color { duration: 120ms; easing: ease-out; }
+
+                        Image {
+                            width: 18px;
+                            height: 18px;
+                            source: @image-url("../../../public/svg/square-pen.svg");
+                            colorize: edit-touch.has-hover ? Theme.text-main : Theme.text-muted;
+                            animate colorize { duration: 120ms; easing: ease-out; }
+                        }
+
+                        edit-touch := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => {
+                                root.draft-full-name = root.full-name;
+                                root.draft-display-name = root.display-name;
+                                root.draft-email = root.email;
+                                root.draft-phone = root.phone;
+                                root.draft-birth-date = root.birth-date;
+                                root.draft-location = root.location;
+                                root.draft-bio = root.bio;
+                                root.is-editing = true;
+                            }
+                        }
+                    }
+
+                    if root.is-editing : HorizontalBox {
+                        padding: 0;
+                        spacing: 8px;
+
+                        AppButton {
+                            text: "Save";
+                            primary: true;
+                            clicked => {
+                                root.full-name = root.draft-full-name;
+                                root.display-name = root.draft-display-name;
+                                root.email = root.draft-email;
+                                root.phone = root.draft-phone;
+                                root.birth-date = root.draft-birth-date;
+                                root.location = root.draft-location;
+                                root.bio = root.draft-bio;
+                                root.is-editing = false;
+                                root.save-profile();
+                            }
+                        }
+
+                        AppButton {
+                            text: "Cancel";
+                            clicked => { root.is-editing = false; }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                height: 1px;
+                background: Theme.border;
+            }
+
+            Text {
+                text: "Personal Information";
+                color: Theme.text-secondary;
+                font-size: 15px;
+                font-weight: 600;
+            }
+
+            HorizontalBox {
+                padding: 0;
+                spacing: 12px;
+
+                VerticalBox {
+                    padding: 0;
+                    spacing: 6px;
+                    horizontal-stretch: 1;
+                    Text { text: "Full Name"; color: Theme.text-muted; font-size: 12px; }
+                    if !root.is-editing : Text {
+                        text: root.full-name != "" ? root.full-name : "—";
+                        color: Theme.text-main;
+                        font-size: 14px;
+                    }
+                    if root.is-editing : AppInput {
+                        placeholder: "First Middle Last";
+                        text <=> root.draft-full-name;
+                    }
+                }
+
+                VerticalBox {
+                    padding: 0;
+                    spacing: 6px;
+                    horizontal-stretch: 1;
+                    Text { text: "Display Name / Handle"; color: Theme.text-muted; font-size: 12px; }
+                    if !root.is-editing : Text {
+                        text: root.display-name != "" ? root.display-name : "—";
+                        color: Theme.text-main;
+                        font-size: 14px;
+                    }
+                    if root.is-editing : AppInput {
+                        placeholder: "Nickname or alias";
+                        text <=> root.draft-display-name;
+                    }
+                }
+            }
+
+            HorizontalBox {
+                padding: 0;
+                spacing: 12px;
+
+                VerticalBox {
+                    padding: 0;
+                    spacing: 6px;
+                    horizontal-stretch: 1;
+                    Text { text: "Email"; color: Theme.text-muted; font-size: 12px; }
+                    if !root.is-editing : Text {
+                        text: root.email != "" ? root.email : "—";
+                        color: Theme.text-main;
+                        font-size: 14px;
+                    }
+                    if root.is-editing : AppInput {
+                        placeholder: "name@example.com";
+                        text <=> root.draft-email;
+                    }
+                }
+
+                VerticalBox {
+                    padding: 0;
+                    spacing: 6px;
+                    horizontal-stretch: 1;
+                    Text { text: "Phone"; color: Theme.text-muted; font-size: 12px; }
+                    if !root.is-editing : Text {
+                        text: root.phone != "" ? root.phone : "—";
+                        color: Theme.text-main;
+                        font-size: 14px;
+                    }
+                    if root.is-editing : AppInput {
+                        placeholder: "+1 000 000 0000";
+                        text <=> root.draft-phone;
+                    }
+                }
+            }
+
+            HorizontalBox {
+                padding: 0;
+                spacing: 12px;
+
+                VerticalBox {
+                    padding: 0;
+                    spacing: 6px;
+                    horizontal-stretch: 1;
+                    Text { text: "Date of Birth"; color: Theme.text-muted; font-size: 12px; }
+                    if !root.is-editing : Text {
+                        text: root.birth-date != "" ? root.birth-date : "—";
+                        color: Theme.text-main;
+                        font-size: 14px;
+                    }
+                    if root.is-editing : AppInput {
+                        placeholder: "YYYY-MM-DD";
+                        text <=> root.draft-birth-date;
+                    }
+                }
+
+                VerticalBox {
+                    padding: 0;
+                    spacing: 6px;
+                    horizontal-stretch: 1;
+                    Text { text: "Location"; color: Theme.text-muted; font-size: 12px; }
+                    if !root.is-editing : Text {
+                        text: root.location != "" ? root.location : "—";
+                        color: Theme.text-main;
+                        font-size: 14px;
+                    }
+                    if root.is-editing : AppInput {
+                        placeholder: "City, Country";
+                        text <=> root.draft-location;
+                    }
+                }
+            }
+
+            VerticalBox {
+                padding: 0;
+                spacing: 6px;
+                Text { text: "Bio / Notes"; color: Theme.text-muted; font-size: 12px; }
+                if !root.is-editing : Text {
+                    text: root.bio != "" ? root.bio : "—";
+                    color: Theme.text-main;
+                    font-size: 14px;
+                    wrap: word-wrap;
+                }
+                if root.is-editing : AppInput {
+                    placeholder: "Short note about yourself...";
+                    text <=> root.draft-bio;
+                }
+            }
+
+            Rectangle {
+                height: 1px;
+                background: Theme.border;
+            }
+
+            Text {
+                text: "Vault Summary";
+                color: Theme.text-secondary;
+                font-size: 15px;
+                font-weight: 600;
+            }
+
+            HorizontalBox {
+                padding: 0;
+                spacing: 12px;
+
+                Rectangle {
+                    background: Theme.bg-surface;
+                    border-radius: 10px;
+                    border-width: 1px;
+                    border-color: Theme.border-subtle;
+                    horizontal-stretch: 1;
+                    animate background, border-color { duration: 140ms; easing: ease-out; }
+
+                    VerticalBox {
+                        padding: 14px;
+                        spacing: 4px;
+                        Text { text: "Saved Contacts"; color: Theme.text-muted; font-size: 12px; }
+                        Text { text: root.contacts-count; color: Theme.text-main; font-size: 26px; font-weight: 700; }
+                    }
+                }
+
+                Rectangle {
+                    background: Theme.bg-surface;
+                    border-radius: 10px;
+                    border-width: 1px;
+                    border-color: Theme.border-subtle;
+                    horizontal-stretch: 1;
+                    animate background, border-color { duration: 140ms; easing: ease-out; }
+
+                    VerticalBox {
+                        padding: 14px;
+                        spacing: 4px;
+                        Text { text: "Gift Ideas"; color: Theme.text-muted; font-size: 12px; }
+                        Text { text: root.gifts-count; color: Theme.text-main; font-size: 26px; font-weight: 700; }
+                    }
+                }
+
+                Rectangle {
+                    background: Theme.bg-surface;
+                    border-radius: 10px;
+                    border-width: 1px;
+                    border-color: Theme.border-subtle;
+                    horizontal-stretch: 1;
+                    animate background, border-color { duration: 140ms; easing: ease-out; }
+
+                    VerticalBox {
+                        padding: 14px;
+                        spacing: 4px;
+                        Text { text: "List Entries"; color: Theme.text-muted; font-size: 12px; }
+                        Text { text: root.lists-count; color: Theme.text-main; font-size: 26px; font-weight: 700; }
+                    }
+                }
+            }
+        }
+    }
+}

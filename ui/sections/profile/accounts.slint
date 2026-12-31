@@ -1,0 +1,188 @@
+import { VerticalBox, HorizontalBox } from "std-widgets.slint";
+import { Theme } from "../../theme.slint";
+import { ProfileAccounts } from "../types.slint";
+import { AppButton } from "../../components/app_button.slint";
+import { AppInput } from "../../components/app_input.slint";
+
+export component ProfileAccountsView inherits Rectangle {
+    in property <ProfileAccounts> accounts;
+    in property <bool> compact-mode: false;
+
+    property <bool> is-editing: false;
+    property <string> draft-github: "";
+    property <string> draft-email: "";
+    property <string> status-message: "";
+
+    callback save-accounts(string, string, string);
+    callback toggle-sync();
+    callback unlink-github();
+    callback export-snapshot();
+
+    background: Theme.bg-card;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: Theme.border;
+    animate background, border-color { duration: 140ms; easing: ease-out; }
+
+    VerticalBox {
+        padding: root.compact-mode ? 12px : 18px;
+        spacing: root.compact-mode ? 10px : 14px;
+
+        HorizontalBox {
+            padding: 0;
+            spacing: 8px;
+
+            Text {
+                text: "Accounts & Sync";
+                color: Theme.text-main;
+                font-size: 17px;
+                font-weight: 700;
+                horizontal-stretch: 1;
+                vertical-alignment: center;
+            }
+
+            if !root.is-editing : AppButton {
+                text: "Edit";
+                clicked => {
+                    root.draft-github = root.accounts.github;
+                    root.draft-email = root.accounts.email;
+                    root.status-message = "";
+                    root.is-editing = true;
+                }
+            }
+
+            if root.is-editing : AppButton {
+                text: "Save";
+                primary: true;
+                clicked => {
+                    root.save-accounts(
+                        root.draft-github,
+                        root.draft-email,
+                        root.accounts.sync-status
+                    );
+                    root.is-editing = false;
+                    root.status-message = "Saved to vault.db";
+                }
+            }
+
+            if root.is-editing : AppButton {
+                text: "Cancel";
+                clicked => {
+                    root.is-editing = false;
+                    root.status-message = "";
+                }
+            }
+        }
+
+        Rectangle {
+            border-radius: 10px;
+            border-width: 1px;
+            background: Theme.bg-surface;
+            border-color: Theme.border-subtle;
+
+            VerticalBox {
+                padding: 14px;
+                spacing: 12px;
+
+                HorizontalBox {
+                    padding: 0;
+                    spacing: 10px;
+
+                    VerticalBox {
+                        padding: 0;
+                        spacing: 2px;
+                        horizontal-stretch: 1;
+                        Text { text: "GitHub"; color: Theme.text-muted; font-size: 12px; }
+                        if !root.is-editing : Text {
+                            text: root.accounts.github != "" ? root.accounts.github : "Not linked";
+                            color: root.accounts.github != "" ? Theme.text-main : Theme.text-muted;
+                            font-size: 14px;
+                            font-weight: 600;
+                        }
+                        if root.is-editing : AppInput {
+                            placeholder: "username or github.com/user";
+                            text <=> root.draft-github;
+                        }
+                    }
+
+                    if !root.is-editing && root.accounts.github != "" : AppButton {
+                        text: "Unlink";
+                        clicked => {
+                            root.unlink-github();
+                            root.status-message = "GitHub unlinked";
+                        }
+                    }
+                }
+
+                Rectangle { height: 1px; background: Theme.border-subtle; }
+
+                VerticalBox {
+                    padding: 0;
+                    spacing: 2px;
+                    Text { text: "Primary Email"; color: Theme.text-muted; font-size: 12px; }
+                    if !root.is-editing : Text {
+                        text: root.accounts.email != "" ? root.accounts.email : "Not set";
+                        color: root.accounts.email != "" ? Theme.text-main : Theme.text-muted;
+                        font-size: 14px;
+                    }
+                    if root.is-editing : AppInput {
+                        placeholder: "you@example.com";
+                        text <=> root.draft-email;
+                    }
+                }
+
+                Rectangle { height: 1px; background: Theme.border-subtle; }
+
+                HorizontalBox {
+                    padding: 0;
+                    spacing: 10px;
+
+                    VerticalBox {
+                        padding: 0;
+                        spacing: 2px;
+                        horizontal-stretch: 1;
+                        Text { text: "Sync Mode"; color: Theme.text-muted; font-size: 12px; }
+                        Text {
+                            text: root.accounts.sync-status != "" ? root.accounts.sync-status : "Local only";
+                            color: Theme.text-secondary;
+                            font-size: 14px;
+                            font-weight: 600;
+                        }
+                    }
+
+                    AppButton {
+                        text: root.accounts.sync-status == "Vault snapshot" ? "Switch to Local" : "Enable Snapshot";
+                        clicked => {
+                            root.toggle-sync();
+                            root.status-message = "Sync mode updated";
+                        }
+                    }
+                }
+            }
+        }
+
+        HorizontalBox {
+            padding: 0;
+            spacing: 10px;
+
+            AppButton {
+                text: "Export JSON Snapshot";
+                clicked => {
+                    root.export-snapshot();
+                    root.status-message = "Snapshot exported next to vault.db";
+                }
+            }
+
+            if root.status-message != "" : Text {
+                text: root.status-message;
+                color: Theme.text-secondary;
+                font-size: 12px;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+                overflow: elide;
+            }
+        }
+
+        Rectangle { vertical-stretch: 1; }
+    }
+}

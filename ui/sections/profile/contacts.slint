@@ -1,0 +1,302 @@
+import { ScrollView, VerticalBox, HorizontalBox } from "std-widgets.slint";
+import { Theme } from "../../theme.slint";
+import { AppButton } from "../../components/app_button.slint";
+import { AppInput } from "../../components/app_input.slint";
+import { Contact } from "../types.slint";
+
+component ContactCard inherits Rectangle {
+    in property <Contact> contact;
+    in property <bool> selected: false;
+
+    callback select-contact(Contact);
+    callback edit-contact(Contact);
+    callback remove-contact(int);
+
+    border-radius: 12px;
+    border-width: 1px;
+    background: root.selected
+        ? Theme.bg-card
+        : (touch.has-hover ? Theme.btn-hover : Theme.bg-surface);
+    border-color: root.selected
+        ? Theme.accent-border
+        : (touch.has-hover ? Theme.border : Theme.border-subtle);
+    animate background, border-color { duration: 120ms; easing: ease-out; }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.select-contact(root.contact); }
+    }
+
+    HorizontalBox {
+        padding: 14px;
+        spacing: 12px;
+
+        Rectangle {
+            width: 46px;
+            height: 46px;
+            border-radius: 23px;
+            background: Theme.bg-app;
+            border-width: 1px;
+            border-color: Theme.accent-border;
+            clip: true;
+
+            if root.contact.has-avatar : Image {
+                width: 100%;
+                height: 100%;
+                source: root.contact.avatar;
+                image-fit: cover;
+            }
+
+            if !root.contact.has-avatar : Text {
+                text: "CT";
+                color: Theme.text-muted;
+                font-size: 13px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        VerticalBox {
+            padding: 0;
+            spacing: 3px;
+            horizontal-stretch: 1;
+
+            Text {
+                text: root.contact.name;
+                color: Theme.text-main;
+                font-size: 15px;
+                font-weight: 600;
+                overflow: elide;
+            }
+            Text {
+                text: root.contact.email != "" ? root.contact.email : (root.contact.phone != "" ? root.contact.phone : "No details");
+                color: Theme.text-muted;
+                font-size: 12px;
+                overflow: elide;
+            }
+            if root.contact.note != "" : Text {
+                text: root.contact.note;
+                color: Theme.text-secondary;
+                font-size: 12px;
+                overflow: elide;
+            }
+        }
+
+        HorizontalBox {
+            padding: 0;
+            spacing: 6px;
+            alignment: center;
+
+            AppButton {
+                text: "Edit";
+                clicked => { root.edit-contact(root.contact); }
+            }
+            AppButton {
+                text: "Remove";
+                clicked => { root.remove-contact(root.contact.id); }
+            }
+        }
+    }
+}
+
+export component ProfileContacts inherits Rectangle {
+    in property <[Contact]> contacts: [];
+    in-out property <string> search-query: "";
+
+    callback open-add-contact();
+    callback edit-contact(Contact);
+    callback remove-contact(int);
+
+    property <int> selected-id: -1;
+    property <Contact> selected-contact;
+    property <bool> has-selected: false;
+
+    background: Theme.bg-card;
+    border-radius: 14px;
+    border-width: 1px;
+    border-color: Theme.border;
+
+    VerticalBox {
+        padding: 18px;
+        spacing: 14px;
+
+        HorizontalBox {
+            padding: 0;
+            spacing: 10px;
+
+            AppInput {
+                placeholder: "Search by name, email, phone or note...";
+                text <=> root.search-query;
+                horizontal-stretch: 1;
+            }
+
+            AppButton {
+                text: "Add contact";
+                primary: true;
+                clicked => { root.open-add-contact(); }
+            }
+        }
+
+        HorizontalBox {
+            padding: 0;
+            spacing: 14px;
+            vertical-stretch: 1;
+
+            Rectangle {
+                horizontal-stretch: 3;
+                background: Theme.bg-app;
+                border-radius: 12px;
+                border-width: 1px;
+                border-color: Theme.border-subtle;
+
+                ScrollView {
+                    VerticalBox {
+                        padding: 10px;
+                        spacing: 8px;
+
+                        for contact in root.contacts : ContactCard {
+                            contact: contact;
+                            selected: root.has-selected && root.selected-id == contact.id;
+                            select-contact(c) => {
+                                root.selected-id = c.id;
+                                root.selected-contact = c;
+                                root.has-selected = true;
+                            }
+                            edit-contact(c) => {
+                                root.edit-contact(c);
+                            }
+                            remove-contact(id) => {
+                                if (root.selected-id == id) {
+                                    root.has-selected = false;
+                                    root.selected-id = -1;
+                                }
+                                root.remove-contact(id);
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                horizontal-stretch: 2;
+                background: Theme.bg-surface;
+                border-radius: 12px;
+                border-width: 1px;
+                border-color: Theme.border-subtle;
+
+                VerticalBox {
+                    padding: 18px;
+                    spacing: 12px;
+
+                    if !root.has-selected : VerticalBox {
+                        padding: 0;
+                        spacing: 6px;
+                        alignment: center;
+                        Text {
+                            text: "Select a contact";
+                            color: Theme.text-secondary;
+                            font-size: 15px;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                        }
+                        Text {
+                            text: "Click any card to inspect full profile details or press Add contact.";
+                            color: Theme.text-muted;
+                            font-size: 12px;
+                            horizontal-alignment: center;
+                            wrap: word-wrap;
+                        }
+                    }
+
+                    if root.has-selected : VerticalBox {
+                        padding: 0;
+                        spacing: 12px;
+
+                        HorizontalBox {
+                            padding: 0;
+                            spacing: 12px;
+                            alignment: start;
+
+                            Rectangle {
+                                width: 62px;
+                                height: 62px;
+                                border-radius: 31px;
+                                background: Theme.bg-app;
+                                border-width: 1px;
+                                border-color: Theme.accent-border;
+                                clip: true;
+
+                                if root.selected-contact.has-avatar : Image {
+                                    width: 100%;
+                                    height: 100%;
+                                    source: root.selected-contact.avatar;
+                                    image-fit: cover;
+                                }
+
+                                if !root.selected-contact.has-avatar : Text {
+                                    text: "CT";
+                                    color: Theme.text-muted;
+                                    font-size: 16px;
+                                    font-weight: 700;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+
+                            VerticalBox {
+                                padding: 0;
+                                spacing: 4px;
+                                alignment: center;
+                                horizontal-stretch: 1;
+                                Text {
+                                    text: root.selected-contact.name;
+                                    color: Theme.text-main;
+                                    font-size: 18px;
+                                    font-weight: 700;
+                                    wrap: word-wrap;
+                                }
+                                AppButton {
+                                    text: "Edit details";
+                                    clicked => { root.edit-contact(root.selected-contact); }
+                                }
+                            }
+                        }
+
+                        Rectangle { height: 1px; background: Theme.border; }
+
+                        VerticalBox {
+                            padding: 0;
+                            spacing: 2px;
+                            Text { text: "Email"; color: Theme.text-muted; font-size: 11px; }
+                            Text { text: root.selected-contact.email != "" ? root.selected-contact.email : "—"; color: Theme.text-main; font-size: 13px; }
+                        }
+
+                        VerticalBox {
+                            padding: 0;
+                            spacing: 2px;
+                            Text { text: "Phone"; color: Theme.text-muted; font-size: 11px; }
+                            Text { text: root.selected-contact.phone != "" ? root.selected-contact.phone : "—"; color: Theme.text-main; font-size: 13px; }
+                        }
+
+                        VerticalBox {
+                            padding: 0;
+                            spacing: 2px;
+                            Text { text: "Birthday"; color: Theme.text-muted; font-size: 11px; }
+                            Text { text: root.selected-contact.birthday != "" ? root.selected-contact.birthday : "—"; color: Theme.text-main; font-size: 13px; }
+                        }
+
+                        VerticalBox {
+                            padding: 0;
+                            spacing: 2px;
+                            Text { text: "Notes"; color: Theme.text-muted; font-size: 11px; }
+                            Text { text: root.selected-contact.note != "" ? root.selected-contact.note : "—"; color: Theme.text-secondary; font-size: 13px; wrap: word-wrap; }
+                        }
+
+                        Rectangle { vertical-stretch: 1; }
+                    }
+                }
+            }
+        }
+    }
+}

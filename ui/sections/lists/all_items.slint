@@ -1,0 +1,29 @@
+import { Button, ListView, HorizontalBox } from "std-widgets.slint";
+import { VaultListItem } from "../types.slint";
+
+export component ListsAllItems inherits Rectangle {
+    in property <[VaultListItem]> items: [];
+    callback toggle-list-item(int);
+
+    background: #151821;
+    border-radius: 8px;
+
+    ListView {
+        for item in root.items : Rectangle {
+            height: 52px;
+            HorizontalBox {
+                padding: 10px;
+                Text {
+                    text: "[" + item.list-name + "] " + item.text;
+                    color: item.done ? #6b7280 : #f9fafb;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+                Button {
+                    text: item.done ? "Undo" : "Done";
+                    clicked => { root.toggle-list-item(item.id); }
+                }
+            }
+        }
+    }
+}

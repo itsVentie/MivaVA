@@ -1,0 +1,213 @@
+import { VerticalBox, HorizontalBox } from "std-widgets.slint";
+import { Theme } from "../../theme.slint";
+import { ThemeOption } from "../types.slint";
+
+component ThemeDropdownItem inherits Rectangle {
+    in property <string> label: "";
+    in property <string> key-name: "";
+    in property <color> swatch-bg: #151923;
+    in property <color> swatch-accent: #4b6182;
+    in property <bool> selected: false;
+    callback picked(string);
+
+    height: 40px;
+    horizontal-stretch: 1;
+    border-radius: 7px;
+    border-width: 1px;
+    background: root.selected
+        ? Theme.btn-primary
+        : (touch.pressed ? Theme.btn-pressed : (touch.has-hover ? Theme.btn-hover : transparent));
+    border-color: root.selected ? Theme.accent-border : transparent;
+    animate background, border-color { duration: 110ms; easing: ease-out; }
+
+    HorizontalBox {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 10px;
+        alignment: start;
+
+        Rectangle {
+            width: 22px;
+            height: 16px;
+            border-radius: 4px;
+            background: root.swatch-bg;
+            border-width: 1px;
+            border-color: root.swatch-accent;
+        }
+
+        Text {
+            text: root.label;
+            color: root.selected ? Theme.text-main : Theme.text-secondary;
+            font-size: 13px;
+            font-weight: root.selected ? 600 : 400;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.picked(root.key-name); }
+    }
+}
+
+export component SettingsGeneral inherits Rectangle {
+    in-out property <string> theme-name: "graphite";
+    callback set-theme(string);
+
+    property <bool> dropdown-open: false;
+
+    in property <[ThemeOption]> theme-options: [
+        { key: "graphite", label: "Graphite" },
+        { key: "slate", label: "Slate Ice" },
+        { key: "sand", label: "Sand Light" },
+        { key: "forest", label: "Forest Night" },
+        { key: "crimson", label: "Crimson Dusk" },
+    ];
+
+    property <string> current-label:
+        root.theme-name == "slate" ? "Slate Ice" :
+        root.theme-name == "sand" ? "Sand Light" :
+        root.theme-name == "forest" ? "Forest Night" :
+        root.theme-name == "crimson" ? "Crimson Dusk" : "Graphite";
+
+    property <color> current-swatch-bg:
+        root.theme-name == "sand" ? #f4f1ea :
+        root.theme-name == "slate" ? #0f172a :
+        root.theme-name == "forest" ? #0e1915 :
+        root.theme-name == "crimson" ? #1a1014 : #11141c;
+
+    property <color> current-swatch-accent:
+        root.theme-name == "sand" ? #52796f :
+        root.theme-name == "slate" ? #60a5fa :
+        root.theme-name == "forest" ? #4d9b7c :
+        root.theme-name == "crimson" ? #b85470 : #4b6182;
+
+    horizontal-stretch: 1;
+    vertical-stretch: 1;
+    background: Theme.bg-card;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: Theme.border;
+    animate background, border-color { duration: 140ms; easing: ease-out; }
+
+    VerticalBox {
+        width: 100%;
+        height: 100%;
+        padding: 18px;
+        spacing: 14px;
+
+        Text {
+            text: "General Settings";
+            color: Theme.text-main;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        VerticalBox {
+            padding: 0;
+            spacing: 8px;
+            horizontal-stretch: 1;
+
+            Text {
+                text: "Theme";
+                color: Theme.text-secondary;
+                font-size: 13px;
+                font-weight: 500;
+            }
+
+            trigger := Rectangle {
+                width: 320px;
+                height: 44px;
+                border-radius: 9px;
+                border-width: 1px;
+                background: trigger-touch.pressed
+                    ? Theme.btn-pressed
+                    : (trigger-touch.has-hover ? Theme.btn-hover : Theme.bg-surface);
+                border-color: root.dropdown-open || trigger-touch.has-hover
+                    ? Theme.accent-border
+                    : Theme.border;
+                animate background, border-color { duration: 120ms; easing: ease-out; }
+
+                HorizontalBox {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    spacing: 10px;
+
+                    Rectangle {
+                        width: 24px;
+                        height: 16px;
+                        border-radius: 4px;
+                        background: root.current-swatch-bg;
+                        border-width: 1px;
+                        border-color: root.current-swatch-accent;
+                    }
+
+                    Text {
+                        text: root.current-label;
+                        color: Theme.text-main;
+                        font-size: 13px;
+                        font-weight: 500;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+
+                    Text {
+                        text: root.dropdown-open ? "▲" : "▼";
+                        color: Theme.text-muted;
+                        font-size: 10px;
+                        vertical-alignment: center;
+                    }
+                }
+
+                trigger-touch := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => {
+                        root.dropdown-open = true;
+                        theme-popup.show();
+                    }
+                }
+            }
+        }
+
+        Rectangle { vertical-stretch: 1; }
+    }
+
+    theme-popup := PopupWindow {
+        x: trigger.absolute-position.x - root.absolute-position.x;
+        y: trigger.absolute-position.y - root.absolute-position.y + trigger.height + 6px;
+        width: trigger.width;
+        close-policy: close-on-click-outside;
+
+        Rectangle {
+            border-radius: 10px;
+            border-width: 1px;
+            background: Theme.bg-surface;
+            border-color: Theme.border;
+
+            VerticalBox {
+                padding: 6px;
+                spacing: 4px;
+
+                for opt in root.theme-options : ThemeDropdownItem {
+                    label: opt.label;
+                    key-name: opt.key;
+                    selected: root.theme-name == opt.key;
+                    swatch-bg: opt.key == "sand" ? #f4f1ea
+                        : (opt.key == "slate" ? #0f172a
+                        : (opt.key == "forest" ? #0e1915
+                        : (opt.key == "crimson" ? #1a1014 : #11141c)));
+                    swatch-accent: opt.key == "sand" ? #52796f
+                        : (opt.key == "slate" ? #60a5fa
+                        : (opt.key == "forest" ? #4d9b7c
+                        : (opt.key == "crimson" ? #b85470 : #4b6182)));
+                    picked(key) => {
+                        root.dropdown-open = false;
+                        root.set-theme(key);
+                        theme-popup.close();
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,71 @@
+import { Theme } from "../theme.slint";
+
+export component AppButton inherits Rectangle {
+    in property <string> text: "";
+    in property <image> icon;
+    in property <bool> has-icon: false;
+    in property <bool> active: false;
+    in property <bool> primary: false;
+    in property <bool> align-left: false;
+
+    callback clicked();
+
+    height: 36px;
+    border-radius: 8px;
+    border-width: 1px;
+
+    background: touch.pressed
+        ? (root.primary ? Theme.btn-primary-pressed : Theme.btn-pressed)
+        : (root.active || root.primary)
+            ? (touch.has-hover ? Theme.btn-primary-hover : Theme.btn-primary)
+            : (touch.has-hover ? Theme.btn-hover : Theme.btn-idle);
+
+    border-color: (root.active || root.primary)
+        ? Theme.accent-border
+        : (touch.has-hover ? #364155 : transparent);
+
+    animate background, border-color { duration: 120ms; easing: ease-out; }
+
+    if root.active && root.align-left : Rectangle {
+        x: 0px;
+        y: 8px;
+        width: 3px;
+        height: parent.height - 16px;
+        border-radius: 2px;
+        background: Theme.accent-border;
+    }
+
+    HorizontalLayout {
+        padding-left: root.align-left ? 12px : 14px;
+        padding-right: 14px;
+        spacing: 10px;
+        alignment: root.align-left ? start : center;
+
+        if root.has-icon : Image {
+            width: 16px;
+            height: 16px;
+            y: (parent.height - self.height) / 2;
+            source: root.icon;
+            colorize: (root.active || root.primary || touch.has-hover)
+                ? Theme.text-main
+                : Theme.text-muted;
+            animate colorize { duration: 120ms; easing: ease-out; }
+        }
+
+        Text {
+            text: root.text;
+            color: (root.active || root.primary || touch.has-hover)
+                ? Theme.text-main
+                : Theme.text-secondary;
+            font-size: 13px;
+            font-weight: (root.active || root.primary) ? 600 : 500;
+            vertical-alignment: center;
+            animate color { duration: 120ms; easing: ease-out; }
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}

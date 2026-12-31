@@ -1,0 +1,14 @@
+import { VerticalBox } from "std-widgets.slint";
+
+export component SettingsBackup inherits Rectangle {
+    background: #151821;
+    border-radius: 10px;
+
+    VerticalBox {
+        padding: 18px;
+        spacing: 10px;
+        Text { text: "Backup & Export"; color: #e5e7eb; font-size: 16px; font-weight: 600; }
+        Text { text: "Local storage mode. Ready for SQLite integration."; color: #9ca3af; font-size: 13px; }
+        Rectangle { vertical-stretch: 1; }
+    }
+}
